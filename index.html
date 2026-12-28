@@ -61,3 +61,70 @@ input,textarea,select{width:100%;padding:11px;margin:8px 0;border:1px solid #ddd
 <div id="feed"></div>
 <p style="padding:20px;color:#888">Made with ❤️ by Richad - RD App</p>
 </div>
+<script>
+const SUPABASE_URL="https://boqjcqijwijzmgyxvmcl.supabase.co";
+const SUPABASE_KEY="sb_publishable_wDAe85-Zruf1hcc5t99Y0Q_xEMNP0Tr";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let step=0;
+let intros=[
+{img:"https://images.unsplash.com/photo-1561070791-2526d30994b5?w=600",title:"🎨 Post Your Design",text:"Show the world what you created! Posters, logos, UI, flyers.",dots:"● ○ ○"},
+{img:"https://images.unsplash.com/photo-1558655146-9f40138edfeb?w=600",title:"⭐ Get Honest Reviews",text:"Other designers rate you 1-5 stars and tell you how to improve.",dots:"○ ● ○"},
+{img:"https://images.unsplash.com/photo-1552664730-d307ca884978?w=600",title:"🚀 Grow Your Skill",text:"Learn from feedback, see top designs, become better every day!",dots:"○ ○ ●"}
+];
+setTimeout(()=>{document.getElementById("splash").classList.add("hidden");document.getElementById("intro").classList.remove("hidden");},2500);
+function nextIntro(){step++;if(step>=3){showAuth();return;}let d=intros[step];document.getElementById("introImg").src=d.img;document.getElementById("introTitle").innerText=d.title;document.getElementById("introText").innerText=d.text;document.getElementById("dots").innerText=d.dots;if(step==2)document.getElementById("nextBtn").innerText="Get Started 🎉";}
+function showAuth(){document.getElementById("intro").classList.add("hidden");document.getElementById("splash").classList.add("hidden");document.getElementById("auth").classList.remove("hidden");}
+function enterApp(){document.getElementById("auth").classList.add("hidden");document.getElementById("intro").classList.add("hidden");document.getElementById("app").classList.remove("hidden");loadFeed();}
+async function signup(){
+ let name=document.getElementById("aName").value;
+ let email=document.getElementById("aEmail").value;
+ let pass=document.getElementById("aPass").value;
+ if(!email||!pass){alert("Fill email + password");return;}
+ let {data,error}=await supabaseClient.auth.signUp({email:email,password:pass,options:{data:{name:name}}});
+ if(error){alert(error.message);return;}
+ alert("Account created! Now tap Login 🎉");
+}
+async function login(){
+ let email=document.getElementById("aEmail").value;
+ let pass=document.getElementById("aPass").value;
+ let {data,error}=await supabaseClient.auth.signInWithPassword({email:email,password:pass});
+ if(error){alert(error.message);return;}
+ document.getElementById("hello").innerText="Hi, "+(data.user.user_metadata.name||"Designer");
+ enterApp();
+}
+async function logout(){await supabaseClient.auth.signOut();location.reload();}
+async function loadFeed(){
+ let {data:designs}=await supabaseClient.from("designs").select("*").order("created_at",{ascending:false});
+ let {data:reviews}=await supabaseClient.from("reviews").select("*");
+ let feed=document.getElementById("feed");
+ feed.innerHTML="<h2>🔥 Latest Designs - From All Designers</h2>";
+ if(!designs||designs.length==0) feed.innerHTML+="<p>No designs yet. Be the first!</p>";
+ (designs||[]).forEach(d=>{
+  let revs=(reviews||[]).filter(r=>r.design_id==d.id);
+  let avg=revs.length? (revs.reduce((a,b)=>a+b.stars,0)/revs.length).toFixed(1):0;
+  feed.innerHTML+=`<div class="card"><h3>${d.title}</h3><p>by <b>${d.owner_name||"Designer"}</b></p><img src="${d.img}"><p>${d.description||""}</p><p>⭐ ${avg} / 5 (${revs.length} reviews)</p><input id="rev${d.id}" placeholder="Write your review..."><select id="star${d.id}"><option value="5">⭐⭐⭐⭐⭐ 5</option><option value="4">⭐⭐⭐⭐ 4</option><option value="3">⭐⭐⭐ 3</option><option value="2">⭐⭐ 2</option><option value="1">⭐ 1</option></select><button onclick="sendReview('${d.id}')">Send Review</button><div>${revs.map(r=>`<div class="review">⭐ ${r.stars} - ${r.text} (by ${r.reviewer})</div>`).join("")}</div></div>`;
+ });
+}
+async function post(){
+ let {data:{user}}=await supabaseClient.auth.getUser();
+ if(!user){alert("Login first!");showAuth();return;}
+ let title=document.getElementById("title").value;
+ let img=document.getElementById("img").value;
+ let desc=document.getElementById("desc").value;
+ if(!title||!img){alert("Add title + image link");return;}
+ let {error}=await supabaseClient.from("designs").insert([{title:title,img:img,description:desc,owner_name:user.user_metadata.name||user.email,owner_username:user.email}]);
+ if(error){alert(error.message);return;}
+ alert("Posted for everybody to see! 🎉"); loadFeed();
+}
+async function sendReview(designId){
+ let {data:{user}}=await supabaseClient.auth.getUser();
+ if(!user){alert("Login first!");return;}
+ let txt=document.getElementById("rev"+designId).value;
+ let s=document.getElementById("star"+designId).value;
+ if(!txt) return;
+ await supabaseClient.from("reviews").insert([{design_id:designId,reviewer:user.user_metadata.name||user.email,stars:parseInt(s),text:txt}]);
+ loadFeed();
+}
+</script>
+</body>
+</html>
