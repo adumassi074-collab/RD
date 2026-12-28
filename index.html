@@ -1,4 +1,47 @@
+<!-- COLOR COMBO SUGGESTER -->
+<div style="background:#1a1a1a; padding:15px; border-radius:12px; margin:15px 0;">
+  <h3 style="color:#FFD700;">🎨 Color Combo Suggester</h3>
+  <p style="color:#ccc; font-size:13px;">Wetin you dey design?</p>
+  
+  <select id="designType" onchange="suggestColors()" style="width:100%; padding:10px; border-radius:8px; margin-bottom:10px;">
+    <option value="football">⚽ Football / Arsenal</option>
+    <option value="music">🎵 Music / Afrobeats</option>
+    <option value="luxury">👑 Luxury / Premium</option>
+    <option value="street">🔥 Streetwear / Bold</option>
+    <option value="clean">✨ Clean / Minimal</option>
+    <option value="church">🙏 Church / Gospel</option>
+  </select>
 
+  <div id="colorResult" style="display:flex; gap:8px; margin-top:10px;"></div>
+  <p id="colorNames" style="color:white; font-size:13px; margin-top:8px;"></p>
+  <button onclick="copyColors()" style="background:#FFD700; border:none; padding:8px 15px; border-radius:8px; font-weight:bold;">Copy Colors</button>
+</div>
+
+<script>
+const palettes = {
+  football: { colors: ["#EF0107", "#FFFFFF", "#000000", "#FFD700"], names: "Arsenal Red + White + Black + Gold - Bold, energetic, winning vibe" },
+  music: { colors: ["#FF006E", "#8338EC", "#FFBE0B", "#000000"], names: "Hot Pink + Purple + Yellow + Black - Afrobeats party vibe" },
+  luxury: { colors: ["#000000", "#D4AF37", "#FFFFFF", "#1A1A1A"], names: "Black + Gold + White - Rich, premium, classy" },
+  street: { colors: ["#FF4500", "#000000", "#FFFFFF", "#00FF00"], names: "Orange + Black + White + Neon Green - Street, loud, Gen-Z" },
+  clean: { colors: ["#FFFFFF", "#F5F5F5", "#111111", "#4A90D9"], names: "White + Light Grey + Black + Soft Blue - Clean, modern, professional" },
+  church: { colors: ["#FFFFFF", "#FFD700", "#8B4513", "#000080"], names: "White + Gold + Brown + Navy - Holy, warm, trustworthy" }
+};
+
+function suggestColors() {
+  const type = document.getElementById('designType').value;
+  const p = palettes[type];
+  const box = document.getElementById('colorResult');
+  box.innerHTML = p.colors.map(c => `<div onclick="navigator.clipboard.writeText('${c}'); alert('${c} copied!')" style="width:50px; height:50px; background:${c}; border-radius:10px; border:2px solid white; cursor:pointer;" title="${c}"></div>`).join('');
+  document.getElementById('colorNames').innerText = p.names;
+}
+suggestColors();
+
+function copyColors() {
+  const type = document.getElementById('designType').value;
+  navigator.clipboard.writeText(palettes[type].colors.join(', '));
+  alert('Colors copied! Paste for your design tool');
+}
+</script>
 <!DOCTYPE html>
 <html>
 <head>
