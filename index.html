@@ -1,1 +1,63 @@
 
+<!DOCTYPE html>
+<html>
+<head>
+<title>RD - Design Reviews</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial;background:#f5f5ff;margin:0;text-align:center}
+.hidden{display:none!important}
+#splash{background:#6C5CE7;color:white;height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center}
+#splash h1{font-size:80px;margin:0}
+.loader{width:50px;height:50px;border:5px solid white;border-top:5px solid #FFD700;border-radius:50%;animation:spin 1s linear infinite;margin-top:20px}
+@keyframes spin{to{transform:rotate(360deg)}}
+#intro{height:100vh;display:flex;flex-direction:column;justify-content:center;padding:20px;background:white}
+#intro img{width:100%;max-width:320px;height:220px;object-fit:cover;border-radius:20px;margin:0 auto}
+#intro h2{font-size:28px;color:#6C5CE7}
+button{background:#6C5CE7;color:white;padding:14px 28px;border:none;border-radius:25px;font-size:16px;cursor:pointer;margin:5px}
+button.outline{background:white;color:#6C5CE7;border:2px solid #6C5CE7}
+button.gold{background:#FFAA00}
+button.small{padding:8px 16px;font-size:14px}
+.top{background:#6C5CE7;color:white;padding:15px;display:flex;justify-content:space-between;align-items:center}
+.top h1{margin:0}
+.card{background:white;padding:15px;margin:15px auto;max-width:500px;border-radius:15px;text-align:left;box-shadow:0 4px 10px rgba(0,0,0,0.1)}
+.card img{width:100%;border-radius:10px}
+input,textarea,select{width:100%;padding:11px;margin:8px 0;border:1px solid #ddd;border-radius:10px;font-size:15px}
+.review{background:#f0f0ff;padding:10px;border-radius:10px;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="splash"><h1>RD</h1><p>Richad Designs</p><p>Post • Review • Grow</p><div class="loader"></div></div>
+<div id="intro" class="hidden">
+<img id="introImg" src="https://images.unsplash.com/photo-1561070791-2526d30994b5?w=600">
+<h2 id="introTitle">🎨 Post Your Design</h2>
+<p id="introText">Show the world what you created!</p>
+<div id="dots">● ○ ○</div><br>
+<button onclick="nextIntro()" id="nextBtn">Next →</button><br><br>
+<button class="outline" onclick="showAuth()">Skip Intro</button>
+</div>
+<div id="auth" class="hidden" style="padding:25px;min-height:100vh;background:white">
+<h1 style="color:#6C5CE7;font-size:50px;margin-bottom:0">RD</h1>
+<p>Your design community - Real Account</p>
+<div class="card" style="text-align:center">
+<h2>Create Account / Login</h2>
+<input id="aName" placeholder="Your Name">
+<input id="aEmail" placeholder="Email e.g. you@gmail.com">
+<input id="aPass" type="password" placeholder="Password">
+<button onclick="signup()" style="width:100%">Sign Up 🚀</button>
+<p>OR</p>
+<button class="gold" onclick="login()" style="width:100%">Login</button>
+</div>
+</div>
+<div id="app" class="hidden">
+<div class="top"><h1>RD 🎨</h1><span id="hello"></span><button class="small gold" onclick="logout()">Logout</button></div>
+<div class="card"><h3>➕ Post Your Design</h3>
+<input id="title" placeholder="Design Title">
+<input id="img" placeholder="Paste Image Link">
+<textarea id="desc" placeholder="Tell us about your design..."></textarea>
+<button onclick="post()">Post Design 🚀</button></div>
+<div id="feed"></div>
+<p style="padding:20px;color:#888">Made with ❤️ by Richad - RD App</p>
+</div>
