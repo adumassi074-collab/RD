@@ -1,4 +1,20 @@
-<!-- COLOR COMBO SUGGESTER -->
+<<div style="background:#1a1a1a;padding:15px;border-radius:12px;margin:15px 0;">
+<h3 style="color:#FFD700;">🎨 Color Combo Suggester</h3>
+<select id="designType" onchange="suggestColors()" style="width:100%;padding:10px;border-radius:8px;">
+<option value="football">⚽ Football / Arsenal</option>
+<option value="music">🎵 Music / Afrobeats</option>
+<option value="luxury">👑 Luxury</option>
+<option value="street">🔥 Streetwear</option>
+<option value="clean">✨ Clean / Minimal</option>
+</select>
+<div id="colorResult" style="display:flex;gap:8px;margin-top:10px;"></div>
+<p id="colorNames" style="color:white;font-size:13px;"></p>
+</div>
+<script>
+const palettes={football:{colors:["#EF0107","#FFFFFF","#000000","#FFD700"],names:"Arsenal Red + White + Black + Gold"},music:{colors:["#FF006E","#8338EC","#FFBE0B","#000000"],names:"Pink + Purple + Yellow + Black - Afrobeats vibe"},luxury:{colors:["#000000","#D4AF37","#FFFFFF"],names:"Black + Gold + White - Premium"},street:{colors:["#FF4500","#000000","#FFFFFF"],names:"Orange + Black + White - Street"},clean:{colors:["#FFFFFF","#F5F5F5","#111111"],names:"White + Grey + Black - Clean"}};
+function suggestColors(){const t=document.getElementById('designType').value;const p=palettes[t];document.getElementById('colorResult').innerHTML=p.colors.map(c=>`<div style="width:50px;height:50px;background:${c};border-radius:10px;border:2px solid white;"></div>`).join('');document.getElementById('colorNames').innerText=p.names;}
+suggestColors();
+</script>!-- COLOR COMBO SUGGESTER -->
 <div style="background:#1a1a1a; padding:15px; border-radius:12px; margin:15px 0;">
   <h3 style="color:#FFD700;">🎨 Color Combo Suggester</h3>
   <p style="color:#ccc; font-size:13px;">Wetin you dey design?</p>
